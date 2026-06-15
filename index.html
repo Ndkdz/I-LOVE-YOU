@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>I Love You Universe</title>
+
+<style>
+body {
+  margin: 0;
+  overflow: hidden;
+  background: black;
+  height: 100vh;
+}
+
+/* canvas */
+canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+/* chữ 3D */
+h1 {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: #ff3b8d;
+  font-size: 70px;
+  text-shadow:
+    0 0 10px #ff3b8d,
+    0 0 30px #ff0077,
+    0 0 60px purple;
+  animation: floatText 3s ease-in-out infinite;
+  z-index: 2;
+  font-family: Arial, sans-serif;
+}
+
+@keyframes floatText {
+  0% { transform: translate(-50%, -50%) scale(1); }
+  50% { transform: translate(-50%, -55%) scale(1.1); }
+  100% { transform: translate(-50%, -50%) scale(1); }
+}
+
+/* tim */
+.heart {
+  position: absolute;
+  color: red;
+  font-size: 20px;
+  animation: floatUp linear forwards;
+  z-index: 2;
+}
+
+@keyframes floatUp {
+  0% { transform: translateY(0) scale(1); opacity: 1; }
+  100% { transform: translateY(-100vh) scale(2); opacity: 0; }
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="space"></canvas>
+
+<h1>I LOVE YOU ❤️</h1>
+
+<script>
+/* =========================
+   WARP SPEED GALAXY
+========================= */
+const canvas = document.getElementById("space");
+const ctx = canvas.getContext("2d");
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let stars = [];
+const STAR_COUNT = 800;
+
+for (let i = 0; i < STAR_COUNT; i++) {
+  stars.push({
+    x: Math.random() * canvas.width - canvas.width / 2,
+    y: Math.random() * canvas.height - canvas.height / 2,
+    z: Math.random() * canvas.width
+  });
+}
+
+let speed = 10; // tốc độ bay xuyên không gian
+
+function draw() {
+  // nền mờ tạo cảm giác zoom
+  ctx.fillStyle = "rgba(0,0,0,0.25)";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  ctx.save();
+  ctx.translate(canvas.width / 2, canvas.height / 2);
+
+  for (let s of stars) {
+
+    s.z -= speed;
+
+    // reset sao khi đi quá gần
+    if (s.z <= 1) {
+      s.x = Math.random() * canvas.width - canvas.width / 2;
+      s.y = Math.random() * canvas.height - canvas.height / 2;
+      s.z = canvas.width;
+    }
+
+    let k = 200 / s.z;
+
+    let sx = s.x * k;
+    let sy = s.y * k;
+
+    // kéo dài tạo hiệu ứng warp
+    let px = sx * 1.02;
+    let py = sy * 1.02;
+
+    ctx.beginPath();
+    ctx.strokeStyle = "white";
+    ctx.lineWidth = k * 2;
+    ctx.moveTo(px, py);
+    ctx.lineTo(sx, sy);
+    ctx.stroke();
+  }
+
+  ctx.restore();
+  requestAnimationFrame(draw);
+}
+
+draw();
+
+/* =========================
+   HEARTS FLOAT
+========================= */
+function createHeart() {
+  const heart = document.createElement("div");
+  heart.classList.add("heart");
+  heart.innerHTML = "❤️";
+
+  heart.style.left = Math.random() * window.innerWidth + "px";
+  heart.style.top = window.innerHeight + "px";
+
+  heart.style.fontSize = (10 + Math.random() * 25) + "px";
+  heart.style.animationDuration = (3 + Math.random() * 3) + "s";
+
+  document.body.appendChild(heart);
+
+  setTimeout(() => heart.remove(), 6000);
+}
+
+setInterval(createHeart, 120);
+
+/* resize */
+window.addEventListener("resize", () => {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+});
+</script>
+
+</body>
+</html>
